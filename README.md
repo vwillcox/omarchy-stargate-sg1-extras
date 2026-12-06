@@ -32,7 +32,9 @@ ship code, so these live here and you install them yourself.
   `backgrounds/gate-loop.mp4` the background. OWE plays it, brings it back
   after login and pauses it when a fullscreen window covers it; the bar
   follows that one player.
-- **Dial on apply.** The gate dials once (sound) as the theme comes up.
+- **Dial on apply.** The gate dials once (sound) as the theme comes up;
+  `omarchy-sgc-dial-sound off` silences it (`on` brings it back). The DHD
+  click on a workspace stays.
 - **Build tools** (`tools/`) for the gate video, the still, the bar and the
   sounds.
 
@@ -77,7 +79,7 @@ Read `install.sh` before you run it. It's short, and it installs:
 |------|-------|
 | SGC bar plugin, built from your own Omarchy's stock bar | `~/.config/omarchy/plugins/vwillcox.sgc-bar/` |
 | Theme-set hook: swaps the bar in and out, makes the gate loop the background | `~/.config/omarchy/hooks/theme-set.d/stargate-sg1.sh` |
-| `omarchy-sgc-gate-toggle` and `omarchy-sgc-bar-labels` | `~/.local/bin/` |
+| `omarchy-sgc-gate-toggle`, `omarchy-sgc-bar-labels` and `omarchy-sgc-dial-sound` | `~/.local/bin/` |
 | Michroma, Share Tech Mono and SGC Console fonts | `~/.local/share/fonts/sgc/` |
 
 If the theme is already active, the script re-applies it so the gate and the

@@ -4,7 +4,8 @@
 #    in use before when another theme is set
 #  - makes the animated gate-room loop the background (OWE plays it), and
 #    stops the mpvpaper player older versions of these extras used
-#  - dials the gate once (sound) as the theme comes up
+#  - dials the gate once (sound) as the theme comes up, unless
+#    omarchy-sgc-dial-sound has turned that off
 # Fall back to the current theme so a caller that runs the hooks without a name
 # is not mistaken for a switch to some other theme.
 THEME_NAME="${1:-$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)}"
@@ -13,6 +14,7 @@ SGC_BAR="vwillcox.sgc-bar"
 SGC_BAR_DIR="$HOME/.config/omarchy/plugins/$SGC_BAR"
 PREVIOUS_BAR_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/stargate-sg1.previous-bar"
 DIAL="$HOME/.config/omarchy/themes/stargate-sg1/sounds/dial.wav"
+DIAL_OFF="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/toggles/sgc-dial-sound-off"
 
 edit_shell_json() {
   local filter="$1" current new
@@ -50,7 +52,7 @@ if [[ $THEME_NAME == "stargate-sg1" ]]; then
     fi
   fi
   omarchy-sgc-gate-toggle on
-  if [[ -f $DIAL ]] && command -v pw-play >/dev/null 2>&1; then
+  if [[ ! -e $DIAL_OFF && -f $DIAL ]] && command -v pw-play >/dev/null 2>&1; then
     nohup pw-play "$DIAL" >/dev/null 2>&1 &
     disown
   fi

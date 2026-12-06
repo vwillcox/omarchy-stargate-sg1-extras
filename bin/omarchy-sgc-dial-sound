@@ -1,0 +1,25 @@
+#!/bin/bash
+# Turn the gate dial that plays as the stargate-sg1 theme is applied on or
+# off. Usage: omarchy-sgc-dial-sound [on|off|toggle]   (no argument prints the state)
+#
+# Off is a flag file among Omarchy's own toggles, which the theme-set hook
+# checks before dialing. The bar's DHD click on a workspace is unaffected.
+
+set -euo pipefail
+
+FLAG="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/toggles/sgc-dial-sound-off"
+
+current() {
+  if [[ -e $FLAG ]]; then echo off; else echo on; fi
+}
+
+case "${1:-}" in
+  "") current ;;
+  on) [[ ! -e $FLAG ]] || unlink "$FLAG" ;;
+  off) mkdir -p "${FLAG%/*}" && : >"$FLAG" ;;
+  toggle) if [[ $(current) == on ]]; then "$0" off; else "$0" on; fi ;;
+  *)
+    echo "Usage: omarchy-sgc-dial-sound [on|off|toggle]" >&2
+    exit 1
+    ;;
+esac
