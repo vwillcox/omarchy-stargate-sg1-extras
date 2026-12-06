@@ -1,0 +1,46 @@
+#!/bin/bash
+# Show or hide the text labels (AUX, ASGARD, UPLINK, SURFACE...) on the SGC
+# bar's panels, for a cleaner look with just the icons.
+# Usage: omarchy-sgc-bar-labels [on|off|toggle]   (no argument prints the state)
+#
+# Stored as "sgcLabels": false in the bar section of shell.json, which the
+# shell hands the bar whenever the file changes, so it applies at once.
+
+set -euo pipefail
+
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.json"
+
+current() {
+  if [[ -s $CONFIG ]] && [[ $(jq -r '.bar.sgcLabels' "$CONFIG" 2>/dev/null) == "false" ]]; then
+    echo off
+  else
+    echo on
+  fi
+}
+
+write() {
+  local filter="$1" target tmp
+  [[ -s $CONFIG ]] || { echo "No $CONFIG to change." >&2; exit 1; }
+  # A shell.json linked from dotfiles is written where it points.
+  target=$(readlink -f "$CONFIG")
+  tmp=$(mktemp "$target.XXXXXX")
+  if ! jq "$filter" "$CONFIG" >"$tmp"; then
+    mv -f "$tmp" "$target.sgc-failed"
+    echo "Couldn't update $CONFIG (left the attempt in $target.sgc-failed)." >&2
+    exit 1
+  fi
+  chmod --reference="$target" "$tmp" 2>/dev/null || true
+  mv -f "$tmp" "$target"
+  omarchy-shell shell reloadConfig >/dev/null 2>&1 || true
+}
+
+case "${1:-}" in
+  "") current ;;
+  on) write 'if (.bar | type) == "object" then del(.bar.sgcLabels) else . end' ;;
+  off) write '.bar = ((.bar // {}) + {sgcLabels: false})' ;;
+  toggle) if [[ $(current) == on ]]; then "$0" off; else "$0" on; fi ;;
+  *)
+    echo "Usage: omarchy-sgc-bar-labels [on|off|toggle]" >&2
+    exit 1
+    ;;
+esac

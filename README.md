@@ -1,5 +1,9 @@
 # Stargate SG-1 extras for Omarchy
 
+**Works with Omarchy 4.6.** Built for and tested on the Omarchy 4.6 release
+(its rebuilt bar and the OWE wallpaper engine); see
+[Omarchy 4.6](#omarchy-46) below.
+
 Optional add-ons for the
 [Stargate SG-1 Omarchy theme](https://github.com/vwillcox/omarchy-stargate-sg1-theme):
 the SGC bar, the gate wallpaper played in step with the bar, and the
@@ -16,12 +20,18 @@ ship code, so these live here and you install them yourself.
     gate-status readout ("ENCODING CHEVRON FOUR", "CHEVRON SEVEN LOCKED",
     "WORMHOLE ESTABLISHED", a blinking red "CLOSING THE IRIS", …) with seven
     chevron pips.
-  - Both stay in step with the wallpaper: the bar reads the video's playback
-    position from mpv and plays the same timeline the loop was rendered from.
-    With the video off, the gate rests.
-- **Gate wallpaper, synced.** The theme's `backgrounds/gate-loop.mp4` played
-  with mpvpaper, so the bar can follow it. It starts when the theme is
-  applied and after login, and stops when you switch away.
+  - Both stay in step with the wallpaper: the bar asks Omarchy's wallpaper
+    engine (OWE) for the video's playback position and plays the same
+    timeline the loop was rendered from. When OWE pauses the loop (under a
+    fullscreen window) the gate holds; with the still or any other
+    background showing, the gate rests.
+  - Prefer a cleaner look? `omarchy-sgc-bar-labels off` drops the text labels
+    and leaves each panel with just its icon; `omarchy-sgc-bar-labels on`
+    brings them back. It applies at once.
+- **Gate wallpaper, synced.** Applying the theme makes its
+  `backgrounds/gate-loop.mp4` the background. OWE plays it, brings it back
+  after login and pauses it when a fullscreen window covers it; the bar
+  follows that one player.
 - **Dial on apply.** The gate dials once (sound) as the theme comes up.
 - **Build tools** (`tools/`) for the gate video, the still, the bar and the
   sounds.
@@ -57,7 +67,6 @@ Install the theme first. The extras use its video and sounds:
 
 ```bash
 omarchy theme install https://github.com/vwillcox/omarchy-stargate-sg1-theme
-omarchy pkg aur add mpvpaper      # plays the video wallpaper
 git clone https://github.com/vwillcox/omarchy-stargate-sg1-extras
 omarchy-stargate-sg1-extras/install.sh
 ```
@@ -67,9 +76,8 @@ Read `install.sh` before you run it. It's short, and it installs:
 | What | Where |
 |------|-------|
 | SGC bar plugin, built from your own Omarchy's stock bar | `~/.config/omarchy/plugins/vwillcox.sgc-bar/` |
-| Theme-set hook: swaps the bar in and out, starts and stops the video | `~/.config/omarchy/hooks/theme-set.d/stargate-sg1.sh` |
-| Post-boot hook: brings the video back after login | `~/.config/omarchy/hooks/post-boot.d/stargate-sg1.sh` |
-| `omarchy-sgc-gate-toggle` and `omarchy-video-wallpaper-guard` | `~/.local/bin/` |
+| Theme-set hook: swaps the bar in and out, makes the gate loop the background | `~/.config/omarchy/hooks/theme-set.d/stargate-sg1.sh` |
+| `omarchy-sgc-gate-toggle` and `omarchy-sgc-bar-labels` | `~/.local/bin/` |
 | Michroma and Share Tech Mono fonts | `~/.local/share/fonts/sgc/` |
 
 If the theme is already active, the script re-applies it so the gate and the
@@ -80,27 +88,51 @@ Good to know:
 - **Your bar comes back.** Switching to another theme restores whichever bar
   you had before, stock or your own plugin.
 - **After an Omarchy update**, re-run `install.sh` to rebuild the bar from
-  the updated stock bar. If the stock bar has changed too much for the patch
-  to apply, the script installs the bundled copy and tells you.
-- **Keep the still selected as your Omarchy background** (`1-gate.webp`, the
-  theme's default). The theme also offers `gate-loop.mp4` as an Omarchy
-  background, but with the extras installed mpvpaper is already playing it.
-  Selecting it in Omarchy as well would decode the video twice.
+  the updated stock bar (it restarts the shell so the new bar loads). If the
+  stock bar has changed too much for the patch to apply, the script installs
+  the bundled copy, built from the Omarchy 4.6 bar, and tells you.
+- **The still or the loop.** `omarchy-sgc-gate-toggle off` switches the
+  background to the still (`1-gate.webp`) and the bar's gate rests;
+  `omarchy-sgc-gate-toggle on` brings the loop back. The background switcher
+  does the same. Re-applying the theme picks the loop again.
 - **The video is 3440×1440** (21:9) at 30 fps. On 16:9 screens it fills the
-  screen by trimming the sides; the gate stays centred. mpv decodes it on
+  screen by trimming the sides; the gate stays centred. OWE decodes it on
   the GPU where it can.
-- `omarchy-sgc-gate-toggle [on|off|toggle|restart]` controls the video by
-  hand. The guard it starts restarts the video when a monitor hotplug or a
-  shell restart leaves the static background stacked on top of it.
+- **The readouts are English.** The gate-status lines and panel labels are
+  the dialing computer's own words, so they stay as they are in every
+  language; the widgets inside the panels follow Omarchy's language as usual.
 
-Requirements: Omarchy with the Quickshell-based shell, the stargate-sg1
-theme, `mpvpaper`, and `pw-play` (PipeWire) for the sounds. `jq` and `socat`
-ship with Omarchy.
+Requirements: Omarchy 4.6 or later (the installer stops on anything older),
+the stargate-sg1 theme, and `pw-play` (PipeWire) for the sounds. `jq` and
+`python3` ship with Omarchy.
+
+## Omarchy 4.6
+
+Omarchy 4.6 rebuilt the bar (widget pool, centre sections, drag and drop)
+and plays video backgrounds itself through OWE. These extras follow both:
+
+- The SGC bar is patched onto the 4.6 stock bar, so drag and drop, the notch
+  layout and every 4.6 widget work inside the console panels. Each widget's
+  panel travels with it when you drag it. Workspaces follow 4.6's
+  per-monitor blocks of ten.
+- The gate sync reads OWE's playback position. The loop has one player, so
+  the readout always matches the gate you see.
+- Its motion follows the shell's rules (`Style.duration`, so
+  `omarchy toggle animations` turns it off, and no ease-in curves), all of
+  its text is plain text, and `omarchy plugin validate` passes.
+
+**Upgrading from an earlier release of these extras:** pull and re-run
+`install.sh`. It stops the mpvpaper player and its stacking guard that
+earlier releases used, replaces the old post-boot hook with a no-op (you can
+delete `~/.config/omarchy/hooks/post-boot.d/stargate-sg1.sh`), and leaves
+`~/.local/bin/omarchy-video-wallpaper-guard` alone in case another theme's
+extras still use it. Nothing here needs `mpvpaper` any more; remove it with
+`omarchy pkg drop mpvpaper` if nothing else of yours uses it.
 
 ## Uninstall
 
-Switch to another theme first (that hands the bar back and stops the video),
-then delete the files in the table above.
+Switch to another theme first (that hands the bar back), then delete the
+files in the table above.
 
 ## Rebuilding the theme's media
 

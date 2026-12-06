@@ -1,19 +1,8 @@
 #!/bin/bash
-# Restart the stargate-sg1 gate-room wallpaper after login. The theme-set hook
-# that normally starts it only runs on `omarchy theme set`, so nothing brings
-# mpvpaper back after a reboot.
-#
-# Wait for omarchy-shell's static background to map first: mpvpaper shares
-# Hyprland's background layer with it, and the surface mapped last draws on
-# top, so starting the video earlier would leave it buried.
-THEME_NAME=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme.name" 2>/dev/null)
-
-[[ $THEME_NAME == "stargate-sg1" ]] || exit 0
-
-for _ in {1..60}; do
-  hyprctl layers -j 2>/dev/null | jq -e '
-    any(.[]; (.levels["0"] // []) | any(.namespace == "omarchy-background"))' >/dev/null && break
-  sleep 0.5
-done
-
-omarchy-sgc-gate-toggle on
+# Retired. Before Omarchy 4.6 the stargate-sg1 extras played the gate loop
+# through mpvpaper, and this hook restarted it after login. Omarchy's wallpaper
+# engine (OWE) now plays the loop as the background and brings it back at
+# login itself, so there is nothing to do. install.sh replaces an installed
+# copy of the old hook with this one rather than deleting your files; you can
+# remove ~/.config/omarchy/hooks/post-boot.d/stargate-sg1.sh yourself.
+exit 0

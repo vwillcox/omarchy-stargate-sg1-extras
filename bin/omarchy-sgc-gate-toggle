@@ -1,76 +1,71 @@
 #!/bin/bash
-# Toggle the animated Stargate Command gate-room wallpaper (mpvpaper) for the
+# Turn the animated Stargate Command gate-room wallpaper on or off for the
 # stargate-sg1 theme. Usage: omarchy-sgc-gate-toggle [on|off|toggle|restart]
 #
-# mpv listens on an IPC socket so the SGC bar can read the playback position
-# and keep its gate-status readout in step with the gate on screen.
+# Omarchy's wallpaper engine (OWE) plays the theme's gate-loop.mp4 itself and
+# pauses it under fullscreen windows; the SGC bar asks OWE for the playback
+# position to keep its gate-status readout in step with the gate on screen.
+# "on" makes the loop the background, "off" the theme's still. Either only
+# changes the background while stargate-sg1 is the current theme.
+#
+# Before Omarchy 4.6 these extras played the loop through mpvpaper on top of
+# OWE. That second player (and its stacking guard) is stopped by every action.
 
 set -euo pipefail
 
-VIDEO="$HOME/.config/omarchy/themes/stargate-sg1/backgrounds/gate-loop.mp4"
-SOCKET="${XDG_RUNTIME_DIR:-/run/user/$UID}/sgc-gate.sock"
-MATCH="^mpvpaper .*gate-loop[.]mp4"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current"
+BACKGROUNDS="$STATE/theme/backgrounds"
+VIDEO="$BACKGROUNDS/gate-loop.mp4"
 ACTION="${1:-toggle}"
-GUARD_MATCH="^/bin/bash .*omarchy-video-wallpaper-guard omarchy-sgc-gate-toggle$"
 
-is_running() {
-  pgrep -f "$MATCH" >/dev/null 2>&1
+stop_mpvpaper() {
+  pkill -f '^/bin/bash .*omarchy-video-wallpaper-guard omarchy-sgc-gate-toggle$' || true
+  pkill -f '^mpvpaper .*gate-loop[.]mp4' || true
 }
 
-stop_gate() {
-  if is_running; then
-    pkill -f "$MATCH" || true
-  fi
+theme_current() {
+  [[ $(cat "$STATE/theme.name" 2>/dev/null) == "stargate-sg1" ]]
 }
 
-start_gate() {
-  if is_running; then
-    return
-  fi
+gate_playing() {
+  [[ -f $VIDEO && $(readlink -f "$STATE/background" 2>/dev/null) == "$(readlink -f "$VIDEO")" ]]
+}
 
-  if ! command -v mpvpaper >/dev/null 2>&1; then
-    omarchy-notification-send "mpvpaper isn't installed" \
-      "Run: omarchy pkg aur add mpvpaper" -t 5000 2>/dev/null || true
-    return
-  fi
+# The theme's first still (backgrounds/1-gate.webp).
+theme_still() {
+  find -L "$BACKGROUNDS" -maxdepth 1 -type f \
+    \( -iname '*.webp' -o -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) 2>/dev/null |
+    sort | sed -n 1p
+}
 
+set_background() {
+  omarchy-theme-bg-set "$1" >/dev/null 2>&1 ||
+    omarchy-notification-send "Couldn't set the gate wallpaper" "$1" -t 5000 >/dev/null 2>&1 || true
+}
+
+gate_on() {
+  theme_current || return 0
+  gate_playing && return 0
   if [[ ! -f $VIDEO ]]; then
-    omarchy-notification-send "Gate loop video missing" "$VIDEO" -t 5000 2>/dev/null || true
-    return
+    omarchy-notification-send "Gate loop video missing" "$VIDEO" -t 5000 >/dev/null 2>&1 || true
+    return 0
   fi
-
-  # The dial cycle ends exactly where it began (the glyph ring makes one full
-  # turn), so plain loop-file is seamless; keep the whole file cached so the
-  # seek back to frame 0 never waits on disk.
-  nohup mpvpaper -o "loop-file=inf no-audio load-scripts=no hwdec=auto panscan=1.0 cache=yes demuxer-max-bytes=400MiB demuxer-max-back-bytes=400MiB input-ipc-server=$SOCKET" '*' "$VIDEO" \
-    >/dev/null 2>&1 &
-  disown
+  set_background "$VIDEO"
 }
 
-# Re-stacks the video above the shell's static background after monitor
-# hotplug (see omarchy-video-wallpaper-guard).
-start_guard() {
-  if ! pgrep -f "$GUARD_MATCH" >/dev/null 2>&1; then
-    nohup omarchy-video-wallpaper-guard omarchy-sgc-gate-toggle >/dev/null 2>&1 &
-    disown
-  fi
+gate_off() {
+  theme_current && gate_playing || return 0
+  local still
+  still=$(theme_still)
+  [[ -n $still ]] && set_background "$still"
 }
 
-stop_guard() {
-  pkill -f "$GUARD_MATCH" || true
-}
+stop_mpvpaper
 
 case "$ACTION" in
-  on) start_gate; start_guard ;;
-  off) stop_guard; stop_gate ;;
-  restart)
-    stop_gate
-    while is_running; do sleep 0.1; done
-    start_gate
-    ;;
-  toggle)
-    if is_running; then stop_guard; stop_gate; else start_gate; start_guard; fi
-    ;;
+  on | restart) gate_on ;;
+  off) gate_off ;;
+  toggle) if gate_playing; then gate_off; else gate_on; fi ;;
   *)
     echo "Usage: omarchy-sgc-gate-toggle [on|off|toggle|restart]" >&2
     exit 1

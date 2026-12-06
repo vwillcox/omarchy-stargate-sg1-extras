@@ -2,7 +2,8 @@
 # stargate-sg1 theme integration:
 #  - swaps the status bar to the SGC bar plugin, and back to whatever bar was
 #    in use before when another theme is set
-#  - starts/stops the animated gate-room wallpaper
+#  - makes the animated gate-room loop the background (OWE plays it), and
+#    stops the mpvpaper player older versions of these extras used
 #  - dials the gate once (sound) as the theme comes up
 # Fall back to the current theme so a caller that runs the hooks without a name
 # is not mistaken for a switch to some other theme.
@@ -26,8 +27,7 @@ edit_shell_json() {
 # The shell hot-swaps the bar when bar.id changes, but a plugin bar loaded that
 # way comes up without its registry widgets (menu, tray, network, audio...);
 # only a fresh shell start builds it fully. Restart once theme-set (which still
-# talks to the shell after the hooks) has finished. The video wallpaper guard
-# re-stacks mpvpaper above the shell's re-mapped static background.
+# talks to the shell after the hooks) has finished.
 restart_shell_after_theme_set() {
   setsid -f bash -c '
     for _ in {1..300}; do pgrep -f "^(/usr)?/bin/bash [^ ]*/bin/omarchy-theme-set " >/dev/null || break; sleep 0.1; done
