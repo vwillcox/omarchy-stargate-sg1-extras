@@ -48,6 +48,13 @@ Item {
   // in shell.json's bar section (omarchy-sgc-bar-labels off) leaves the
   // panels with just their icons.
   readonly property bool sgcShowLabels: !(barConfig && barConfig.sgcLabels === false)
+  // A widget's label, or for a clone of a stock widget (yourname.agents,
+  // from omarchy plugin clone) the stock widget's.
+  function sgcLabelFor(id) {
+    if (sgcLabels[id]) return sgcLabels[id]
+    var dot = id.indexOf(".")
+    return dot > 0 ? (sgcLabels["omarchy." + id.slice(dot + 1)] || "") : ""
+  }
   readonly property var sgcLabels: ({
     "omarchy.tray": "AUX",
     "omarchy.agents": "ASGARD",
@@ -3363,7 +3370,7 @@ Item {
     readonly property bool registered: registryComponent !== null
     readonly property bool sgcWorkspaces: root.sgc && moduleName === "omarchy.workspaces"
     readonly property bool sgcBlock: root.sgc && !sgcWorkspaces
-    readonly property string sgcLabel: sgcBlock && root.sgcShowLabels ? (root.sgcLabels[root.canonicalWidgetId(moduleName)] || "") : ""
+    readonly property string sgcLabel: sgcBlock && root.sgcShowLabels ? root.sgcLabelFor(root.canonicalWidgetId(moduleName)) : ""
     readonly property real innerWidth: activeItem && activeItem.visible ? activeItem.implicitWidth : 0
     readonly property real innerHeight: activeItem && activeItem.visible ? activeItem.implicitHeight : 0
     // Only a widget that shows takes a panel and the gaps around it, so a
