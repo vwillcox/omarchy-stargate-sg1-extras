@@ -78,7 +78,7 @@ Read `install.sh` before you run it. It's short, and it installs:
 | SGC bar plugin, built from your own Omarchy's stock bar | `~/.config/omarchy/plugins/vwillcox.sgc-bar/` |
 | Theme-set hook: swaps the bar in and out, makes the gate loop the background | `~/.config/omarchy/hooks/theme-set.d/stargate-sg1.sh` |
 | `omarchy-sgc-gate-toggle` and `omarchy-sgc-bar-labels` | `~/.local/bin/` |
-| Michroma and Share Tech Mono fonts | `~/.local/share/fonts/sgc/` |
+| Michroma, Share Tech Mono and SGC Console fonts | `~/.local/share/fonts/sgc/` |
 
 If the theme is already active, the script re-applies it so the gate and the
 bar come up straight away.
@@ -98,6 +98,11 @@ Good to know:
 - **The video is 3440×1440** (21:9) at 30 fps. On 16:9 screens it fills the
   screen by trimming the sides; the gate stays centred. OWE decodes it on
   the GPU where it can.
+- **Icons sit centred in their panels** whatever your monospace font. The
+  widgets draw in SGC Console, Share Tech Mono's letters with the Nerd Font
+  icons Omarchy uses, so the shell's icon centring measures them correctly.
+  Some monospace fonts (VictorMono Nerd Font, for one) don't measure well, and
+  their icons used to ride high in the panels.
 - **The readouts are English.** The gate-status lines and panel labels are
   the dialing computer's own words, so they stay as they are in every
   language; the widgets inside the panels follow Omarchy's language as usual.
@@ -156,6 +161,7 @@ python3 tools/patch_sgc_bar.py /tmp/sgc-bar
 python3 tools/gen_gate_js.py /tmp/sgc-bar/GateTimeline.js
 
 python3 tools/sgc_sounds.py "$THEME/sounds"
+python3 tools/build_sgc_font.py         # fonts/SGCConsole-Regular.ttf (needs fontTools)
 ```
 
 Faster checks: `--scale 25 --samples 24` renders the whole loop in about
@@ -173,7 +179,9 @@ MIT licensed; see `LICENSE`.
 
 Fonts: [Michroma](https://fonts.google.com/specimen/Michroma) and
 [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono), both
-under the SIL Open Font License (`fonts/`).
+under the SIL Open Font License (`fonts/`). SGC Console is Share Tech Mono
+with icons from JetBrains Mono Nerd Font, also under the OFL
+(`fonts/OFL-SGCConsole.txt`).
 
 Stargate SG-1 is a trademark of MGM. This is a non-commercial fan project,
 not affiliated with or endorsed by MGM.

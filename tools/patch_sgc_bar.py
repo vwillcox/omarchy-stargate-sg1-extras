@@ -61,6 +61,11 @@ sub('''Item {
   readonly property bool sgc: !vertical
   readonly property string sgcFont: "Michroma"
   readonly property string sgcMono: "Share Tech Mono"
+  // The font the widgets draw their labels and icons in: Share Tech Mono's
+  // letters with Nerd Font icons (fonts/SGCConsole-Regular.ttf, built by
+  // tools/build_sgc_font.py), so the shell can centre the icons in their
+  // panels whatever the system's monospace font is.
+  readonly property string sgcConsole: "SGC Console"
   readonly property int sgcGap: 4
   readonly property int sgcInset: 3
   readonly property int sgcBlockHeight: barSize - sgcInset * 2
@@ -213,7 +218,7 @@ sub('''Item {
 ''')
 
 sub('''  property string fontFamily: Style.font.family
-''', '''  property string fontFamily: sgc ? sgcMono : Style.font.family
+''', '''  property string fontFamily: sgc ? sgcConsole : Style.font.family
 ''')
 # The console strip is opaque: no clear or glassy look behind its panels.
 sub('''    setRequestedTransparency(look === "none")

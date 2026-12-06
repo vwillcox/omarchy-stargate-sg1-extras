@@ -28,6 +28,11 @@ Item {
   readonly property bool sgc: !vertical
   readonly property string sgcFont: "Michroma"
   readonly property string sgcMono: "Share Tech Mono"
+  // The font the widgets draw their labels and icons in: Share Tech Mono's
+  // letters with Nerd Font icons (fonts/SGCConsole-Regular.ttf, built by
+  // tools/build_sgc_font.py), so the shell can centre the icons in their
+  // panels whatever the system's monospace font is.
+  readonly property string sgcConsole: "SGC Console"
   readonly property int sgcGap: 4
   readonly property int sgcInset: 3
   readonly property int sgcBlockHeight: barSize - sgcInset * 2
@@ -239,7 +244,7 @@ Item {
   // Resolves through fontconfig at paint time (Style.font.family defaults
   // to "monospace"), so changing the system font (via `omarchy-font-set`)
   // updates the bar without a reload.
-  property string fontFamily: sgc ? sgcMono : Style.font.family
+  property string fontFamily: sgc ? sgcConsole : Style.font.family
   // Bound to the central Color singleton so the bar tracks shell.toml's
   // [bar] section. Property names kept for the rest of this file's bindings.
   property color themeForeground: Commons.Color.bar.text
