@@ -35,8 +35,19 @@ ship code, so these live here and you install them yourself.
 - **Dial on apply.** The gate dials once (sound) as the theme comes up;
   `omarchy-sgc-dial-sound off` silences it (`on` brings it back). The DHD
   click on a workspace stays.
-- **Build tools** (`tools/`) for the gate video, the still, the bar and the
-  sounds.
+- **SGC lock screen.** The gate room from the loop, with a dialling console
+  over the ramp. Each character you type lights a chevron; Enter dials while
+  your password is checked. A right one locks chevron seven, the kawoosh
+  plays and the lock lets go; a wrong one won't lock ("CHEVRON SEVEN WILL NOT
+  LOCK") and the gate room's alarm lamps flash. It is Omarchy's own lock
+  (built from your system's stock lock, its locking and PAM code untouched)
+  with the gate room for a face; the unlock just waits for the wormhole, at
+  most 4.5 s whatever the picture does. `omarchy-sgc-lock off` puts
+  Omarchy's lock back (`on` checks the SGC one answers before using it).
+- **SGC login screen** (optional, needs root). The same gate room at boot,
+  in place of Omarchy's login screen: dial in to sign in.
+- **Build tools** (`tools/`) for the gate video, the still, the bar, the
+  sounds, and the lock and login screens.
 
 ## The bar in action
 
@@ -79,7 +90,10 @@ Read `install.sh` before you run it. It's short, and it installs:
 |------|-------|
 | SGC bar plugin, built from your own Omarchy's stock bar | `~/.config/omarchy/plugins/vwillcox.sgc-bar/` |
 | Theme-set hook: swaps the bar in and out, makes the gate loop the background | `~/.config/omarchy/hooks/theme-set.d/stargate-sg1.sh` |
-| `omarchy-sgc-gate-toggle`, `omarchy-sgc-bar-labels` and `omarchy-sgc-dial-sound` | `~/.local/bin/` |
+| SGC lock screen plugin, built from your own Omarchy's stock lock | `~/.config/omarchy/plugins/vwillcox.sgc-lock/` |
+| Its gate-room pictures, cut from the theme's video | `~/.cache/sgc-login/assets/` |
+| Post-update hook: rebuilds the lock (and refreshes the login screen) | `~/.config/omarchy/hooks/post-update.d/stargate-sg1.sh` |
+| `omarchy-sgc-gate-toggle`, `omarchy-sgc-bar-labels`, `omarchy-sgc-dial-sound` and `omarchy-sgc-lock` | `~/.local/bin/` |
 | Michroma, Share Tech Mono and SGC Console fonts | `~/.local/share/fonts/sgc/` |
 
 If the theme is already active, the script re-applies it so the gate and the
@@ -136,10 +150,33 @@ delete `~/.config/omarchy/hooks/post-boot.d/stargate-sg1.sh`), and leaves
 extras still use it. Nothing here needs `mpvpaper` any more; remove it with
 `omarchy pkg drop mpvpaper` if nothing else of yours uses it.
 
+### The login screen
+
+The login screen at boot belongs to the system, so it's a separate step, as
+root:
+
+```bash
+sudo omarchy-stargate-sg1-extras/login/install-login-screen.sh ~/.cache/sgc-login/assets
+```
+
+It installs to `/usr/local/share/omarchy-sgc-login/` and points greetd's
+login screen command (`/etc/greetd/config.toml`) at it, from the next boot.
+Omarchy's files are only read: its `greeter` and `greeter.lua` are copied
+with one line changed in each, and Omarchy's own login screen runs instead
+whenever another theme's colours are the login screen's, an Omarchy update
+has changed those files (the post-update hook makes fresh copies), or the
+gate room fails to load. Running `omarchy-system-login` again (Omarchy's
+login settings) also puts Omarchy's login screen back, until you re-run the
+command above.
+
 ## Uninstall
 
-Switch to another theme first (that hands the bar back), then delete the
-files in the table above.
+Switch to another theme first (that hands the bar and the lock back), then
+delete the files in the table above. To put Omarchy's login screen back:
+
+```bash
+sudo omarchy-stargate-sg1-extras/login/install-login-screen.sh --uninstall
+```
 
 ## Rebuilding the theme's media
 
@@ -177,7 +214,9 @@ scripts look for `~/.config/omarchy/themes/stargate-sg1`.
 
 ## License and credits
 
-MIT licensed; see `LICENSE`.
+MIT licensed; see `LICENSE`. The login screen's `Password.qml`,
+`Layouts.qml`, `Lock.qml`, `Eye.qml` and `Keyboard.qml` are Omarchy's
+(MIT), copied unchanged so a password types as it does on Omarchy's own.
 
 Fonts: [Michroma](https://fonts.google.com/specimen/Michroma) and
 [Share Tech Mono](https://fonts.google.com/specimen/Share+Tech+Mono), both

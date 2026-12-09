@@ -1,0 +1,25 @@
+#!/bin/bash
+# stargate-sg1 extras after an Omarchy update (installed by install.sh, which
+# fills in where the extras are): rebuild the SGC lock from the updated stock
+# lock, check it still answers (or put Omarchy's lock back), and remake the
+# SGC login screen's copies of Omarchy's greeter, while the update's sudo is
+# still valid. Whatever can't be rebuilt falls back to Omarchy's own screens.
+EXTRAS="@EXTRAS@"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/sgc-login/assets"
+
+if [[ ! -x $EXTRAS/login/install-lock.sh ]]; then
+  echo "stargate-sg1: the extras aren't at $EXTRAS any more; the SGC lock and login screen weren't rebuilt"
+  exit 0
+fi
+
+if [[ -d ${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/vwillcox.sgc-lock ]]; then
+  "$EXTRAS/login/install-lock.sh" || true
+  if [[ $(cat "${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme.name" 2>/dev/null) == "stargate-sg1" ]]; then
+    omarchy-sgc-lock on || true
+  fi
+fi
+
+if [[ -d /usr/local/share/omarchy-sgc-login ]]; then
+  sudo -n "$EXTRAS/login/install-login-screen.sh" "$CACHE" ||
+    echo "stargate-sg1: the SGC login screen wasn't refreshed; run: sudo $EXTRAS/login/install-login-screen.sh $CACHE"
+fi

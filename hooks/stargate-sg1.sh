@@ -6,6 +6,9 @@
 #    stops the mpvpaper player older versions of these extras used
 #  - dials the gate once (sound) as the theme comes up, unless
 #    omarchy-sgc-dial-sound has turned that off
+#  - swaps the lock screen to the SGC lock (dial the gate to unlock), and back
+#    to Omarchy's own when another theme is set; omarchy-sgc-lock checks the
+#    SGC lock answers before trusting it with the screen
 # Fall back to the current theme so a caller that runs the hooks without a name
 # is not mistaken for a switch to some other theme.
 THEME_NAME="${1:-$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)}"
@@ -15,6 +18,7 @@ SGC_BAR_DIR="$HOME/.config/omarchy/plugins/$SGC_BAR"
 PREVIOUS_BAR_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/stargate-sg1.previous-bar"
 DIAL="$HOME/.config/omarchy/themes/stargate-sg1/sounds/dial.wav"
 DIAL_OFF="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/toggles/sgc-dial-sound-off"
+SGC_LOCK_DIR="$HOME/.config/omarchy/plugins/vwillcox.sgc-lock"
 
 edit_shell_json() {
   local filter="$1" current new
@@ -52,6 +56,14 @@ if [[ $THEME_NAME == "stargate-sg1" ]]; then
     fi
   fi
   omarchy-sgc-gate-toggle on
+  # After theme-set (and any shell restart above) has finished: the lock is
+  # switched through the shell, and checked once it is running.
+  if [[ -f $SGC_LOCK_DIR/manifest.json ]] && command -v omarchy-sgc-lock >/dev/null 2>&1; then
+    setsid -f bash -c '
+      for _ in {1..300}; do pgrep -f "^(/usr)?/bin/bash [^ ]*/bin/omarchy-theme-set " >/dev/null || break; sleep 0.1; done
+      sleep 1
+      omarchy-sgc-lock on' >/dev/null 2>&1 </dev/null
+  fi
   if [[ ! -e $DIAL_OFF && -f $DIAL ]] && command -v pw-play >/dev/null 2>&1; then
     nohup pw-play "$DIAL" >/dev/null 2>&1 &
     disown
@@ -67,4 +79,5 @@ else
     [[ -n $previous_bar ]] && restart_shell_after_theme_set
   fi
   omarchy-sgc-gate-toggle off
+  command -v omarchy-sgc-lock >/dev/null 2>&1 && omarchy-sgc-lock off >/dev/null 2>&1
 fi

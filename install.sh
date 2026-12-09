@@ -1,7 +1,8 @@
 #!/bin/bash
-# Install the extras for the stargate-sg1 theme: the SGC bar plugin, the
-# theme-set hook, the gate wallpaper and bar-label switches, and the Michroma /
-# Share Tech Mono fonts. The theme itself (colours, shell styling, wallpapers,
+# Install the extras for the stargate-sg1 theme: the SGC bar plugin, the SGC
+# lock screen, the theme-set and post-update hooks, the gate wallpaper,
+# bar-label and lock switches, and the Michroma / Share Tech Mono fonts. (The
+# SGC login screen needs root, so it's a step of its own: see the end.) The theme itself (colours, shell styling, wallpapers,
 # sounds) comes from https://github.com/vwillcox/omarchy-stargate-sg1-theme and
 # must be installed first: the hook uses its video and sounds. Built for
 # Omarchy 4.6. Safe to re-run (after an Omarchy update, re-run it to rebuild
@@ -32,11 +33,12 @@ if [[ $version =~ ^([0-9]+)\.([0-9]+) ]] &&
 fi
 
 missing=()
-for cmd in pw-play jq python3; do
+for cmd in pw-play jq python3 ffmpeg magick; do
   command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
 done
+python3 -c 'import numpy' 2>/dev/null || missing+=("python-numpy")
 
-mkdir -p "$CFG/omarchy/plugins/$SGC_BAR" "$HOOKS/theme-set.d" \
+mkdir -p "$CFG/omarchy/plugins/$SGC_BAR" "$HOOKS/theme-set.d" "$HOOKS/post-update.d" \
   "$HOME/.local/bin" "$HOME/.local/share/fonts/sgc"
 
 # The SGC bar is the stock bar with the gate console patched in. Patch this
@@ -54,7 +56,17 @@ else
   echo "SGC bar: the stock bar has changed since these extras were made; installed the bundled copy instead." >&2
 fi
 
+# The SGC lock screen, built from this system's stock lock the same way. If it
+# can't be, Omarchy's own lock stays.
+if ! "$HERE/login/install-lock.sh"; then
+  echo "SGC lock: not installed; Omarchy's lock screen stays." >&2
+fi
+
 install -m 755 "$HERE/hooks/stargate-sg1.sh" "$HOOKS/theme-set.d/stargate-sg1.sh"
+# After each Omarchy update: rebuild the lock (and refresh the login screen)
+# from the updated stock files. It needs to know where these extras are.
+sed "s|@EXTRAS@|$HERE|" "$HERE/hooks/post-update.sh" >"$HOOKS/post-update.d/stargate-sg1.sh"
+chmod 755 "$HOOKS/post-update.d/stargate-sg1.sh"
 for bin in "$HERE"/bin/omarchy-sgc-*; do
   install -m 755 "$bin" "$HOME/.local/bin/$(basename "$bin")"
 done
@@ -72,7 +84,8 @@ omarchy-shell shell rescanPlugins >/dev/null 2>&1 || true
 if ((${#missing[@]})); then
   echo
   echo "Missing: ${missing[*]}. Sounds need pw-play (PipeWire); the hook and the"
-  echo "label switch need jq; building the bar needs python3."
+  echo "label switch need jq; building the bar needs python3; the lock and login"
+  echo "screens need ffmpeg, ImageMagick (magick) and python-numpy."
 fi
 
 echo
@@ -90,4 +103,10 @@ if [[ $(cat "${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme.name" 2
   fi
 else
   echo "Installed. Apply the theme with: omarchy theme set stargate-sg1"
+fi
+
+if [[ -d $CFG/omarchy/plugins/vwillcox.sgc-lock ]]; then
+  echo
+  echo "Optional: the gate room at boot as well, as the login screen (needs root):"
+  echo "  sudo $HERE/login/install-login-screen.sh ${XDG_CACHE_HOME:-$HOME/.cache}/sgc-login/assets"
 fi
