@@ -1,9 +1,10 @@
 #!/bin/bash
 # stargate-sg1 extras after an Omarchy update (installed by install.sh, which
 # fills in where the extras are): rebuild the SGC lock from the updated stock
-# lock, check it still answers (or put Omarchy's lock back), and remake the
-# SGC login screen's copies of Omarchy's greeter, while the update's sudo is
-# still valid. Whatever can't be rebuilt falls back to Omarchy's own screens.
+# lock, check it still answers (or put Omarchy's lock back), refresh the SGC
+# startup cover, and remake the SGC login screen's copies of Omarchy's
+# greeter, while the update's sudo is still valid. Whatever can't be rebuilt
+# falls back to Omarchy's own screens.
 EXTRAS="@EXTRAS@"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/sgc-login/assets"
 
@@ -17,6 +18,13 @@ if [[ -d ${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/vwillcox.sgc-lock ]];
   if [[ $(cat "${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme.name" 2>/dev/null) == "stargate-sg1" ]]; then
     omarchy-sgc-lock on || true
   fi
+fi
+
+# The startup cover reads Omarchy's launcher afresh at each login, so it needs
+# no rebuild; this re-cuts its pictures from the gate room, in case the lock's
+# rebuild above cut that again.
+if [[ -d ${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-sgc/cover ]]; then
+  "$EXTRAS/login/install-startup-cover.sh" >/dev/null || true
 fi
 
 if [[ -d /usr/local/share/omarchy-sgc-login ]]; then

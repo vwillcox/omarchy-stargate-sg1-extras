@@ -1,6 +1,6 @@
 #!/bin/bash
 # Install the extras for the stargate-sg1 theme: the SGC bar plugin, the SGC
-# lock screen, the theme-set and post-update hooks, the gate wallpaper,
+# lock screen and startup cover, the theme-set and post-update hooks, the gate wallpaper,
 # bar-label and lock switches, and the Michroma / Share Tech Mono fonts. (The
 # SGC login screen needs root, so it's a step of its own: see the end.) The theme itself (colours, shell styling, wallpapers,
 # sounds) comes from https://github.com/vwillcox/omarchy-stargate-sg1-theme and
@@ -60,6 +60,12 @@ fi
 # can't be, Omarchy's own lock stays.
 if ! "$HERE/login/install-lock.sh"; then
   echo "SGC lock: not installed; Omarchy's lock screen stays." >&2
+fi
+
+# The SGC startup cover (after login, while the desktop starts), from the
+# gate-room pictures the lock's install cuts. If it can't be, Omarchy's stays.
+if ! "$HERE/login/install-startup-cover.sh"; then
+  echo "SGC startup cover: not installed; Omarchy's own stays." >&2
 fi
 
 install -m 755 "$HERE/hooks/stargate-sg1.sh" "$HOOKS/theme-set.d/stargate-sg1.sh"

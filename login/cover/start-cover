@@ -1,0 +1,19 @@
+#!/bin/bash
+# The startup cover, as the SGC omarchy-launch-shell starts it in place of
+# Omarchy's: the SGC one (startup-cover.qml, beside this), or Omarchy's own
+# when it can't be. That is: on the first login after first-boot setup, which
+# covers with setup's last picture, which only Omarchy's cover shows; and when
+# the SGC cover fails to load, which Quickshell reports by exiting at once.
+here=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+stock=${OMARCHY_PATH:-/usr/share/omarchy}/shell/startup-cover.qml
+
+if [[ -z ${OMARCHY_STARTUP_COVER_IMAGE:-} && -f $here/startup-cover.qml ]]; then
+  started=$SECONDS
+  quickshell -n -p "$here/startup-cover.qml" && exit 0
+  status=$?
+  # A cover that ran for a while and then failed has covered the start;
+  # Omarchy's would only show up late.
+  (( SECONDS - started > 2 )) && exit "$status"
+  echo "SGC startup cover failed to load (exit $status); Omarchy's own instead" >&2
+fi
+exec quickshell -n -p "$stock"

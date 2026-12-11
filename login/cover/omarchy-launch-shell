@@ -1,0 +1,41 @@
+#!/bin/bash
+# stargate-sg1 extras: stands in for Omarchy's omarchy-launch-shell (ahead of
+# it on the session's PATH through ~/.config/uwsm/env.d/60-sgc-cover; see
+# login/install-startup-cover.sh). While stargate-sg1 is the theme, it runs
+# Omarchy's own launcher with one line changed: the startup cover it starts is
+# the SGC one (start-cover). Otherwise, or when that line isn't in Omarchy's
+# launcher exactly once any more, Omarchy's launcher runs as it is.
+
+self=$(readlink -f "${BASH_SOURCE[0]}")
+cover=${XDG_DATA_HOME:-$HOME/.local/share}/omarchy-sgc/cover
+
+# Omarchy's launcher: the next one on the PATH after this one.
+stock=""
+IFS=: read -ra dirs <<<"${PATH:-}"
+for dir in "${dirs[@]}"; do
+  candidate=$dir/omarchy-launch-shell
+  if [[ -x $candidate && $(readlink -f "$candidate") != "$self" ]]; then
+    stock=$candidate
+    break
+  fi
+done
+[[ -n $stock ]] || stock=${OMARCHY_PATH:-/usr/share/omarchy}/bin/omarchy-launch-shell
+
+theme=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme.name" 2>/dev/null)
+needle='quickshell -n -p "$OMARCHY_PATH/shell/startup-cover.qml"'
+
+if [[ $theme == stargate-sg1 && -x $cover/start-cover && -f $cover/startup-cover.qml &&
+  -n ${XDG_RUNTIME_DIR:-} && $(grep -cF -- "$needle" "$stock" 2>/dev/null) == 1 ]]; then
+  patched=$XDG_RUNTIME_DIR/omarchy-sgc/omarchy-launch-shell
+  if mkdir -p "${patched%/*}" &&
+    SGC_NEEDLE=$needle SGC_WITH=$(printf '%q' "$cover/start-cover") awk '
+      BEGIN { needle = ENVIRON["SGC_NEEDLE"]; with = ENVIRON["SGC_WITH"] }
+      { i = index($0, needle); if (i) $0 = substr($0, 1, i - 1) with substr($0, i + length(needle)) }
+      { print }' "$stock" >"$patched.new" &&
+    bash -n "$patched.new" && mv -f "$patched.new" "$patched"; then
+    exec bash "$patched" "$@"
+  fi
+  rm -f "$patched.new"
+fi
+
+exec "$stock" "$@"

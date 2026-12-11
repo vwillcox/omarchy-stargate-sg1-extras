@@ -46,6 +46,13 @@ ship code, so these live here and you install them yourself.
   Omarchy's lock back (`on` checks the SGC one answers before using it).
 - **SGC login screen** (optional, needs root). The same gate room at boot,
   in place of Omarchy's login screen: dial in to sign in.
+- **SGC startup cover.** After login, while the desktop starts, Omarchy
+  shows a cover (its logo and a progress bar on black). The extras show the
+  gate room instead, where the login screen leaves off: the event horizon
+  rippling and the dialling console reporting the trip ("OFFWORLD TRAVEL",
+  "WORMHOLE ESTABLISHED", a progress bar). When the desktop is ready, the
+  view walks into the event horizon, whites out, and the desktop is there.
+  With Hyprland's animations off it simply fades.
 - **Build tools** (`tools/`) for the gate video, the still, the bar, the
   sounds, and the lock and login screens.
 
@@ -94,6 +101,8 @@ Read `install.sh` before you run it. It's short, and it installs:
 | Its gate-room pictures, cut from the theme's video | `~/.cache/sgc-login/assets/` |
 | Post-update hook: rebuilds the lock (and refreshes the login screen) | `~/.config/omarchy/hooks/post-update.d/stargate-sg1.sh` |
 | `omarchy-sgc-gate-toggle`, `omarchy-sgc-bar-labels`, `omarchy-sgc-dial-sound` and `omarchy-sgc-lock` | `~/.local/bin/` |
+| SGC startup cover, its pictures, and its stand-in `omarchy-launch-shell` | `~/.local/share/omarchy-sgc/` |
+| The stand-in's place on the session's PATH | `~/.config/uwsm/env.d/60-sgc-cover` |
 | Michroma, Share Tech Mono and SGC Console fonts | `~/.local/share/fonts/sgc/` |
 
 If the theme is already active, the script re-applies it so the gate and the
@@ -169,10 +178,24 @@ gate room fails to load. Running `omarchy-system-login` again (Omarchy's
 login settings) also puts Omarchy's login screen back, until you re-run the
 command above.
 
+### The startup cover
+
+Omarchy's launcher (`omarchy-launch-shell`) starts the startup cover itself,
+so `install.sh` (through `login/install-startup-cover.sh`) puts a stand-in
+for that launcher ahead of Omarchy's on the session's PATH. The stand-in
+runs Omarchy's own launcher, read fresh at every login, with one line
+changed: the cover it starts. Omarchy's cover runs instead whenever
+stargate-sg1 isn't the theme, an Omarchy update has changed that line, or
+the gate room fails to load. Either way it applies from the next login.
+The SGC cover speaks the stock cover's protocol (the same socket, layer and
+10-second limit), so the shell can't tell them apart.
+
 ## Uninstall
 
 Switch to another theme first (that hands the bar and the lock back), then
-delete the files in the table above. To put Omarchy's login screen back:
+delete the files in the table above. `login/install-startup-cover.sh
+--uninstall` takes the startup cover away (from the next login). To put
+Omarchy's login screen back:
 
 ```bash
 sudo omarchy-stargate-sg1-extras/login/install-login-screen.sh --uninstall
