@@ -1,0 +1,6 @@
+# Python packages for the asset build tools in this folder.
+# sgc_gate.py runs inside Blender (`blender -b -P sgc_gate.py`), which brings
+# its own bpy, bmesh, mathutils and numpy.
+fonttools  # build_sgc_font.py
+numpy      # gate_compose.py, sgc_sounds.py, build_sgc_*_assets.py
+OpenEXR    # gate_compose.py
