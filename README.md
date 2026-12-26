@@ -99,7 +99,7 @@ Read `install.sh` before you run it. It's short, and it installs:
 | Theme-set hook: swaps the bar in and out, makes the gate loop the background | `~/.config/omarchy/hooks/theme-set.d/stargate-sg1.sh` |
 | SGC lock screen plugin, built from your own Omarchy's stock lock | `~/.config/omarchy/plugins/vwillcox.sgc-lock/` |
 | Its gate-room pictures, cut from the theme's video | `~/.cache/sgc-login/assets/` |
-| Post-update hook: rebuilds the lock (and refreshes the login screen) | `~/.config/omarchy/hooks/post-update.d/stargate-sg1.sh` |
+| Post-update hook: rebuilds the bar and the lock (and refreshes the login screen) | `~/.config/omarchy/hooks/post-update.d/stargate-sg1.sh` |
 | `omarchy-sgc-gate-toggle`, `omarchy-sgc-bar-labels`, `omarchy-sgc-dial-sound` and `omarchy-sgc-lock` | `~/.local/bin/` |
 | SGC startup cover, its pictures, and its stand-in `omarchy-launch-shell` | `~/.local/share/omarchy-sgc/` |
 | The stand-in's place on the session's PATH | `~/.config/uwsm/env.d/60-sgc-cover` |
@@ -112,10 +112,10 @@ Good to know:
 
 - **Your bar comes back.** Switching to another theme restores whichever bar
   you had before, stock or your own plugin.
-- **After an Omarchy update**, re-run `install.sh` to rebuild the bar from
-  the updated stock bar (it restarts the shell so the new bar loads). If the
-  stock bar has changed too much for the patch to apply, the script installs
-  the bundled copy, built from the Omarchy 4.6 bar, and tells you.
+- **After an Omarchy update**, the post-update hook rebuilds the bar from the
+  updated stock bar (and restarts the shell if that changed it). If the stock
+  bar has changed too much for the patch to apply, your installed bar stays
+  and a notification tells you.
 - **The still or the loop.** `omarchy-sgc-gate-toggle off` switches the
   background to the still (`1-gate.webp`) and the bar's gate rests;
   `omarchy-sgc-gate-toggle on` brings the loop back. The background switcher

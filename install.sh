@@ -5,15 +5,13 @@
 # SGC login screen needs root, so it's a step of its own: see the end.) The theme itself (colours, shell styling, wallpapers,
 # sounds) comes from https://github.com/vwillcox/omarchy-stargate-sg1-theme and
 # must be installed first: the hook uses its video and sounds. Built for
-# Omarchy 4.6. Safe to re-run (after an Omarchy update, re-run it to rebuild
-# the bar from the new stock bar).
+# Omarchy 4.6. Safe to re-run.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 THEME="$CFG/omarchy/themes/stargate-sg1"
 HOOKS="$CFG/omarchy/hooks"
-STOCK_BAR="${OMARCHY_PATH:-/usr/share/omarchy}/shell/plugins/bar"
 SGC_BAR="vwillcox.sgc-bar"
 
 if [[ ! -f $THEME/colors.toml ]]; then
@@ -38,23 +36,14 @@ for cmd in pw-play jq python3 ffmpeg magick; do
 done
 python3 -c 'import numpy' 2>/dev/null || missing+=("python-numpy")
 
-mkdir -p "$CFG/omarchy/plugins/$SGC_BAR" "$HOOKS/theme-set.d" "$HOOKS/post-update.d" \
+mkdir -p "$HOOKS/theme-set.d" "$HOOKS/post-update.d" \
   "$HOME/.local/bin" "$HOME/.local/share/fonts/sgc"
 
 # The SGC bar is the stock bar with the gate console patched in. Patch this
 # system's own stock bar so it matches the installed Omarchy; the patcher
 # checks every edit before writing, and if the stock bar has changed too much,
 # fall back to the copy built when the extras were released.
-build=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/sgc-bar.XXXXXX")
-if [[ -d $STOCK_BAR ]] && cp -a "$STOCK_BAR/." "$build/" &&
-  python3 -B "$HERE/tools/patch_sgc_bar.py" "$build" &&
-  cp "$HERE/plugins/$SGC_BAR/GateTimeline.js" "$build/"; then
-  cp -a "$build/." "$CFG/omarchy/plugins/$SGC_BAR/"
-  echo "SGC bar: built from this system's stock bar."
-else
-  cp -a "$HERE/plugins/$SGC_BAR/." "$CFG/omarchy/plugins/$SGC_BAR/"
-  echo "SGC bar: the stock bar has changed since these extras were made; installed the bundled copy instead." >&2
-fi
+"$HERE/tools/install-bar.sh"
 
 # The SGC lock screen, built from this system's stock lock the same way. If it
 # can't be, Omarchy's own lock stays.
@@ -69,7 +58,7 @@ if ! "$HERE/login/install-startup-cover.sh"; then
 fi
 
 install -m 755 "$HERE/hooks/stargate-sg1.sh" "$HOOKS/theme-set.d/stargate-sg1.sh"
-# After each Omarchy update: rebuild the lock (and refresh the login screen)
+# After each Omarchy update: rebuild the bar and lock (and refresh the login screen)
 # from the updated stock files. It needs to know where these extras are.
 sed "s|@EXTRAS@|$HERE|" "$HERE/hooks/post-update.sh" >"$HOOKS/post-update.d/stargate-sg1.sh"
 chmod 755 "$HOOKS/post-update.d/stargate-sg1.sh"
