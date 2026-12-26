@@ -81,20 +81,21 @@ trap 'rm -rf "$stage"' EXIT
 
 # The copies of Omarchy's greeter and greeter.lua, one line changed in each.
 python3 -I -B - "$SPLASH" "$stage" "$DEST" <<'EOF'
-import sys
+import re, sys
 splash, stage, dest = sys.argv[1:]
 
-def change(name, old, new, out):
-    text = open(f"{splash}/{name}").read()
-    if text.count(old) != 1:
-        sys.exit(f"Omarchy's {name} has changed: the line this replaces isn't there once")
-    with open(out, "w") as f:
-        f.write(text.replace(old, new))
-
-change("greeter.lua",
-       '''hl.exec_cmd("quickshell --path /usr/share/omarchy/default/splash/ui/greeter.qml; hyprctl dispatch 'hl.dsp.exit()'")''',
-       f'''hl.exec_cmd("{dest}/start-ui; hyprctl dispatch 'hl.dsp.exit()'")''',
-       f"{stage}/greeter.lua")
+# Any environment settings Omarchy puts before quickshell (4.6.3 added
+# QT_QPA_PLATFORM=wayland) are kept, for start-ui to pass on.
+text = open(f"{splash}/greeter.lua").read()
+pat = re.compile(
+    r'''(hl\.exec_cmd\("(?:[A-Z_][A-Z0-9_]*=[A-Za-z0-9_.:,/-]* )*)'''
+    + re.escape("quickshell --path /usr/share/omarchy/default/splash/ui/greeter.qml; hyprctl dispatch 'hl.dsp.exit()'\")"))
+text, n = pat.subn(
+    lambda m: m.group(1) + f"{dest}/start-ui; hyprctl dispatch 'hl.dsp.exit()'\")", text)
+if n != 1:
+    sys.exit("Omarchy's greeter.lua has changed: the line this replaces isn't there once")
+with open(f"{stage}/greeter.lua", "w") as f:
+    f.write(text)
 
 text = open(f"{splash}/greeter").read()
 if not text.startswith("#!/bin/bash\n"):
